@@ -2,7 +2,7 @@
   "name": "Braindump",
   "short_name": "Braindump",
   "description": "Osobisty system łapania myśli z wieczornym przeglądem",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
