@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Braindump</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #141419;
+  --surface2: #1e1e26;
+  --border: #2a2a35;
+  --text: #e8e8ed;
+  --text2: #8888a0;
+  --accent: #6c5ce7;
+  --accent2: #a78bfa;
+  --green: #34d399;
+  --red: #f87171;
+  --orange: #fbbf24;
+  --radius: 14px;
+  --bottom-nav: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--bottom-nav) + var(--safe-bottom));
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--bottom-nav) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+  border: none;
+  background: none;
+  -webkit-appearance: none;
+}
+
+.nav-item.active { color: var(--accent2); }
+.nav-item svg { width: 24px; height: 24px; }
+
+/* Screens */
+.screen {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px 16px;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+/* Header */
+.header {
+  margin-bottom: 20px;
+}
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.header .date {
+  color: var(--text2);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* Input area */
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  align-items: flex-end;
+}
+
+.input-area textarea {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 16px;
+  padding: 14px 16px;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  min-height: 50px;
+  max-height: 150px;
+  line-height: 1.4;
+  transition: border-color 0.2s;
+}
+.input-area textarea:focus { border-color: var(--accent); }
+.input-area textarea::placeholder { color: var(--text2); }
+
+.btn-add {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-add:active { transform: scale(0.92); opacity: 0.85; }
+
+/* Stats */
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat {
+  flex: 1;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 24px;
+  font-weight: 700;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* Thought list */
+.thought-list {
+  flex: 1;
+}
+
+.thought-item {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.thought-item .time {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.thought-item .content {
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: break-word;
+  padding-right: 32px;
+}
+
+.thought-menu-btn {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+  letter-spacing: 2px;
+}
+.thought-menu-btn:active { background: var(--surface2); }
+
+.thought-actions {
+  display: none;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.thought-actions.open { display: block; }
+
+.thought-actions .action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.thought-action-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.thought-action-btn:active { background: var(--border); }
+.thought-action-btn.danger { color: var(--red); border-color: rgba(248,113,113,0.3); }
+.thought-action-btn.task { color: var(--green); border-color: rgba(52,211,153,0.3); }
+.thought-action-btn.note { color: var(--accent2); border-color: rgba(167,139,250,0.3); }
+
+.deadline-picker {
+  display: none;
+  margin-top: 10px;
+}
+.deadline-picker.open { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.deadline-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.deadline-btn:active { background: var(--accent); color: white; }
+
+/* Review button */
+.btn-review {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 18px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: inherit;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-review:active { transform: scale(0.98); opacity: 0.85; }
+.btn-review:disabled { opacity: 0.3; pointer-events: none; }
+
+/* Review screen */
+.review-counter {
+  text-align: center;
+  color: var(--text2);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.review-card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 32px 24px;
+  margin-bottom: 32px;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.review-card .content {
+  font-size: 22px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: break-word;
+}
+
+.review-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-btn {
+  padding: 18px;
+  border-radius: var(--radius);
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.review-btn:active { transform: scale(0.97); opacity: 0.85; }
+.review-btn.do { background: var(--green); color: #0a0a0f; }
+.review-btn.keep { background: var(--accent); color: white; }
+.review-btn.delete { background: var(--surface2); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+
+.review-deadline-picker {
+  display: none;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: -4px;
+  margin-bottom: 8px;
+  padding: 12px 0;
+}
+.review-deadline-picker.open { display: flex; }
+
+.review-deadline-btn {
+  flex: 1;
+  min-width: calc(50% - 4px);
+  padding: 14px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(52,211,153,0.3);
+  background: var(--surface);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+}
+.review-deadline-btn:active { background: var(--green); color: #0a0a0f; }
+
+/* Summary screen */
+.summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+  padding: 40px 20px;
+}
+.summary .big-number {
+  font-size: 72px;
+  font-weight: 800;
+  color: var(--accent2);
+  line-height: 1;
+}
+.summary .big-label {
+  color: var(--text2);
+  font-size: 14px;
+  margin-top: 8px;
+  margin-bottom: 40px;
+}
+.summary-breakdown {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.summary-item {
+  text-align: center;
+}
+.summary-item .num {
+  font-size: 28px;
+  font-weight: 700;
+}
+.summary-item .label {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.summary-item.tasks .num { color: var(--green); }
+.summary-item.notes .num { color: var(--accent2); }
+.summary-item.deleted .num { color: var(--red); }
+
+/* Tasks screen */
+.task-item {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.task-item.done { opacity: 0.45; }
+.task-item.done .task-text { text-decoration: line-through; }
+
+.task-checkbox {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  transition: all 0.2s;
+  background: none;
+  -webkit-appearance: none;
+}
+.task-checkbox.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+.task-checkbox.checked::after {
+  content: '✓';
+  color: #0a0a0f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.task-body { flex: 1; min-width: 0; }
+.task-text {
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.task-deadline {
+  font-size: 12px;
+  color: var(--orange);
+  margin-top: 4px;
+}
+
+.task-delete {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+/* Notes screen */
+.note-item {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.note-body { flex: 1; min-width: 0; }
+.note-text {
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.note-date {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 4px;
+}
+.note-delete {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 6px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  color: var(--text2);
+  padding: 60px 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Settings (minimal) */
+.settings-row {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.settings-row label {
+  font-size: 14px;
+  color: var(--text2);
+}
+.settings-row input[type="time"] {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 12px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.settings-link {
+  text-align: center;
+  margin-top: 16px;
+}
+.settings-link button {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+}
+
+/* Scrollbar */
+.screen::-webkit-scrollbar { width: 0; }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.thought-item, .task-item, .note-item {
+  animation: fadeIn 0.25s ease;
+}
+</style>
+</head>
+<body>
+
+<!-- Braindump Screen -->
+<div class="screen active" id="screen-dump">
+  <div class="header">
+    <h1>Braindump</h1>
+    <div class="date" id="current-date"></div>
+  </div>
+
+  <div class="input-area">
+    <textarea id="thought-input" placeholder="Co masz na myśli?" rows="1"></textarea>
+    <button class="btn-add" id="btn-add" aria-label="Dodaj">+</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-dump">0</div>
+      <div class="stat-label">w dump</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-tasks">0</div>
+      <div class="stat-label">zadania</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-notes">0</div>
+      <div class="stat-label">notatki</div>
+    </div>
+  </div>
+
+  <div class="thought-list" id="thought-list"></div>
+
+  <button class="btn-review" id="btn-review" disabled>Zacznij wieczorny przegląd</button>
+
+  <div class="settings-link">
+    <button id="btn-settings">Ustawienia powiadomień</button>
+  </div>
+
+  <div id="settings-panel" style="display:none; margin-top:12px;">
+    <div class="settings-row">
+      <label>Przegląd wieczorny</label>
+      <input type="time" id="review-time" value="21:00">
+    </div>
+  </div>
+</div>
+
+<!-- Review Screen -->
+<div class="screen" id="screen-review">
+  <div class="header">
+    <h1>Wieczorny przegląd</h1>
+  </div>
+  <div class="review-counter" id="review-counter"></div>
+  <div class="review-card" id="review-card">
+    <div class="content" id="review-content"></div>
+  </div>
+  <div class="review-actions">
+    <button class="review-btn do" id="review-do">Zrób</button>
+    <div class="review-deadline-picker" id="review-deadline-picker">
+      <button class="review-deadline-btn" data-deadline="dziś">Dziś</button>
+      <button class="review-deadline-btn" data-deadline="jutro">Jutro</button>
+      <button class="review-deadline-btn" data-deadline="ten tydzień">Ten tydzień</button>
+      <button class="review-deadline-btn" data-deadline="">Bez terminu</button>
+    </div>
+    <button class="review-btn keep" id="review-keep">Zachowaj</button>
+    <button class="review-btn delete" id="review-delete">Usuń</button>
+  </div>
+</div>
+
+<!-- Summary Screen -->
+<div class="screen" id="screen-summary">
+  <div class="summary">
+    <div class="big-number" id="summary-total">0</div>
+    <div class="big-label">myśli przetworzone łącznie</div>
+    <div class="summary-breakdown">
+      <div class="summary-item tasks">
+        <div class="num" id="summary-tasks">0</div>
+        <div class="label">do zrobienia</div>
+      </div>
+      <div class="summary-item notes">
+        <div class="num" id="summary-notes">0</div>
+        <div class="label">zachowane</div>
+      </div>
+      <div class="summary-item deleted">
+        <div class="num" id="summary-deleted">0</div>
+        <div class="label">usunięte</div>
+      </div>
+    </div>
+    <button class="btn-review" id="btn-back-dump">Wróć do Braindump</button>
+  </div>
+</div>
+
+<!-- Tasks Screen -->
+<div class="screen" id="screen-tasks">
+  <div class="header">
+    <h1>Zadania</h1>
+  </div>
+  <div id="task-list"></div>
+</div>
+
+<!-- Notes Screen -->
+<div class="screen" id="screen-notes">
+  <div class="header">
+    <h1>Notatki</h1>
+  </div>
+  <div id="note-list"></div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-screen="dump">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12M5 10l7 7 7-7"/><line x1="4" y1="21" x2="20" y2="21"/>
+    </svg>
+    Braindump
+  </button>
+  <button class="nav-item" data-screen="tasks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+    </svg>
+    Zadania
+  </button>
+  <button class="nav-item" data-screen="notes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+    </svg>
+    Notatki
+  </button>
+</nav>
+
+<script>
+// ─── Data ───
+const Store = {
+  get(key, def) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? def; }
+    catch { return def; }
+  },
+  set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+let thoughts = Store.get('thoughts', []);
+let tasks = Store.get('tasks', []);
+let notes = Store.get('notes', []);
+let totalProcessed = Store.get('totalProcessed', 0);
+let reviewTime = Store.get('reviewTime', '21:00');
+
+function save() {
+  Store.set('thoughts', thoughts);
+  Store.set('tasks', tasks);
+  Store.set('notes', notes);
+  Store.set('totalProcessed', totalProcessed);
+  Store.set('reviewTime', reviewTime);
+}
+
+// ─── Date formatting ───
+function formatPolishDate() {
+  const days = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+  const months = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+  const d = new Date();
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.getDate().toString().padStart(2,'0') + '.' + (d.getMonth()+1).toString().padStart(2,'0') + '.' + d.getFullYear();
+}
+
+// ─── Navigation ───
+const screens = { dump: 'screen-dump', tasks: 'screen-tasks', notes: 'screen-notes', review: 'screen-review', summary: 'screen-summary' };
+const navItems = document.querySelectorAll('.nav-item');
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screens[name]).classList.add('active');
+  navItems.forEach(n => n.classList.toggle('active', n.dataset.screen === name));
+
+  if (name === 'dump') renderDump();
+  if (name === 'tasks') renderTasks();
+  if (name === 'notes') renderNotes();
+}
+
+navItems.forEach(n => n.addEventListener('click', () => showScreen(n.dataset.screen)));
+
+// ─── Braindump Screen ───
+const thoughtInput = document.getElementById('thought-input');
+const btnAdd = document.getElementById('btn-add');
+
+function autoResize() {
+  thoughtInput.style.height = 'auto';
+  thoughtInput.style.height = Math.min(thoughtInput.scrollHeight, 150) + 'px';
+}
+thoughtInput.addEventListener('input', autoResize);
+
+function addThought() {
+  const text = thoughtInput.value.trim();
+  if (!text) return;
+  thoughts.unshift({ id: Date.now(), text, ts: Date.now() });
+  save();
+  thoughtInput.value = '';
+  autoResize();
+  renderDump();
+  thoughtInput.focus();
+}
+
+btnAdd.addEventListener('click', addThought);
+thoughtInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addThought(); }
+});
+
+function moveThoughtToTask(id, deadline) {
+  const idx = thoughts.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const thought = thoughts.splice(idx, 1)[0];
+  tasks.unshift({ id: Date.now(), text: thought.text, deadline: deadline || '', done: false, ts: thought.ts });
+  totalProcessed++;
+  save();
+  renderDump();
+}
+
+function moveThoughtToNote(id) {
+  const idx = thoughts.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const thought = thoughts.splice(idx, 1)[0];
+  notes.unshift({ id: Date.now(), text: thought.text, ts: thought.ts });
+  totalProcessed++;
+  save();
+  renderDump();
+}
+
+function deleteThought(id) {
+  thoughts = thoughts.filter(t => t.id !== id);
+  totalProcessed++;
+  save();
+  renderDump();
+}
+
+function renderDump() {
+  document.getElementById('current-date').textContent = formatPolishDate();
+  document.getElementById('stat-dump').textContent = thoughts.length;
+  document.getElementById('stat-tasks').textContent = tasks.length;
+  document.getElementById('stat-notes').textContent = notes.length;
+  document.getElementById('btn-review').disabled = thoughts.length === 0;
+
+  const list = document.getElementById('thought-list');
+  if (thoughts.length === 0) {
+    list.innerHTML = '<div class="empty-state">Brak myśli w dump.<br>Dodaj pierwszą!</div>';
+    return;
+  }
+
+  list.innerHTML = thoughts.map(t => `
+    <div class="thought-item" data-id="${t.id}">
+      <div class="time">${formatTime(t.ts)}</div>
+      <div class="content">${escapeHtml(t.text)}</div>
+      <button class="thought-menu-btn" onclick="toggleThoughtMenu(${t.id})">···</button>
+      <div class="thought-actions" id="actions-${t.id}">
+        <div class="action-row">
+          <button class="thought-action-btn task" onclick="showDeadlinePicker(${t.id})">Przenieś do zadań</button>
+          <button class="thought-action-btn note" onclick="moveThoughtToNote(${t.id})">Przenieś do notatek</button>
+          <button class="thought-action-btn danger" onclick="deleteThought(${t.id})">Usuń</button>
+        </div>
+        <div class="deadline-picker" id="deadline-${t.id}">
+          <button class="deadline-btn" onclick="moveThoughtToTask(${t.id},'dziś')">Dziś</button>
+          <button class="deadline-btn" onclick="moveThoughtToTask(${t.id},'jutro')">Jutro</button>
+          <button class="deadline-btn" onclick="moveThoughtToTask(${t.id},'ten tydzień')">Ten tydzień</button>
+          <button class="deadline-btn" onclick="moveThoughtToTask(${t.id},'')">Bez terminu</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleThoughtMenu(id) {
+  const el = document.getElementById(`actions-${id}`);
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.thought-actions').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.deadline-picker').forEach(d => d.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+function showDeadlinePicker(id) {
+  const el = document.getElementById(`deadline-${id}`);
+  el.classList.toggle('open');
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ─── Review ───
+let reviewQueue = [];
+let reviewIndex = 0;
+let sessionStats = { tasks: 0, notes: 0, deleted: 0 };
+
+document.getElementById('btn-review').addEventListener('click', startReview);
+
+function startReview() {
+  reviewQueue = [...thoughts];
+  reviewIndex = 0;
+  sessionStats = { tasks: 0, notes: 0, deleted: 0 };
+  showScreen('review');
+  document.querySelector('.bottom-nav').style.display = 'none';
+  showReviewItem();
+}
+
+function showReviewItem() {
+  if (reviewIndex >= reviewQueue.length) {
+    endReview();
+    return;
+  }
+  const item = reviewQueue[reviewIndex];
+  document.getElementById('review-counter').textContent = `${reviewIndex + 1} / ${reviewQueue.length}`;
+  document.getElementById('review-content').textContent = item.text;
+  document.getElementById('review-deadline-picker').classList.remove('open');
+}
+
+document.getElementById('review-do').addEventListener('click', () => {
+  const picker = document.getElementById('review-deadline-picker');
+  picker.classList.toggle('open');
+});
+
+document.querySelectorAll('.review-deadline-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = reviewQueue[reviewIndex];
+    const deadline = btn.dataset.deadline;
+    tasks.unshift({ id: Date.now(), text: item.text, deadline, done: false, ts: item.ts });
+    thoughts = thoughts.filter(t => t.id !== item.id);
+    totalProcessed++;
+    sessionStats.tasks++;
+    save();
+    reviewIndex++;
+    showReviewItem();
+  });
+});
+
+document.getElementById('review-keep').addEventListener('click', () => {
+  const item = reviewQueue[reviewIndex];
+  notes.unshift({ id: Date.now(), text: item.text, ts: item.ts });
+  thoughts = thoughts.filter(t => t.id !== item.id);
+  totalProcessed++;
+  sessionStats.notes++;
+  save();
+  reviewIndex++;
+  showReviewItem();
+});
+
+document.getElementById('review-delete').addEventListener('click', () => {
+  const item = reviewQueue[reviewIndex];
+  thoughts = thoughts.filter(t => t.id !== item.id);
+  totalProcessed++;
+  sessionStats.deleted++;
+  save();
+  reviewIndex++;
+  showReviewItem();
+});
+
+function endReview() {
+  document.getElementById('summary-total').textContent = totalProcessed;
+  document.getElementById('summary-tasks').textContent = sessionStats.tasks;
+  document.getElementById('summary-notes').textContent = sessionStats.notes;
+  document.getElementById('summary-deleted').textContent = sessionStats.deleted;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-summary').classList.add('active');
+}
+
+document.getElementById('btn-back-dump').addEventListener('click', () => {
+  document.querySelector('.bottom-nav').style.display = 'flex';
+  showScreen('dump');
+});
+
+// ─── Tasks ───
+function renderTasks() {
+  const list = document.getElementById('task-list');
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="empty-state">Brak zadań.<br>Pojawią się tu po przeglądzie.</div>';
+    return;
+  }
+  const sorted = [...tasks].sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1));
+  list.innerHTML = sorted.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <button class="task-checkbox ${t.done ? 'checked' : ''}" onclick="toggleTask(${t.id})" aria-label="Oznacz"></button>
+      <div class="task-body">
+        <div class="task-text">${escapeHtml(t.text)}</div>
+        ${t.deadline ? `<div class="task-deadline">${escapeHtml(t.deadline)}</div>` : ''}
+      </div>
+      <button class="task-delete" onclick="deleteTask(${t.id})" aria-label="Usuń">×</button>
+    </div>
+  `).join('');
+}
+
+function toggleTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  save();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  save();
+  renderTasks();
+  renderDump();
+}
+
+// ─── Notes ───
+function renderNotes() {
+  const list = document.getElementById('note-list');
+  if (notes.length === 0) {
+    list.innerHTML = '<div class="empty-state">Brak notatek.<br>Pojawią się tu po przeglądzie.</div>';
+    return;
+  }
+  list.innerHTML = notes.map(n => `
+    <div class="note-item">
+      <div class="note-body">
+        <div class="note-text">${escapeHtml(n.text)}</div>
+        <div class="note-date">${formatDate(n.ts)}</div>
+      </div>
+      <button class="note-delete" onclick="deleteNote(${n.id})" aria-label="Usuń">×</button>
+    </div>
+  `).join('');
+}
+
+function deleteNote(id) {
+  notes = notes.filter(n => n.id !== id);
+  save();
+  renderNotes();
+  renderDump();
+}
+
+// ─── Settings ───
+document.getElementById('btn-settings').addEventListener('click', () => {
+  const panel = document.getElementById('settings-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+});
+
+const reviewTimeInput = document.getElementById('review-time');
+reviewTimeInput.value = reviewTime;
+reviewTimeInput.addEventListener('change', () => {
+  reviewTime = reviewTimeInput.value;
+  save();
+  scheduleNotifications();
+});
+
+// ─── Push Notifications ───
+function requestNotificationPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function scheduleNotifications() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+  // Clear existing timers
+  if (window._reviewTimer) clearTimeout(window._reviewTimer);
+  if (window._taskTimer) clearTimeout(window._taskTimer);
+
+  const now = new Date();
+
+  // Evening review reminder
+  const [h, m] = reviewTime.split(':').map(Number);
+  const reviewDate = new Date(now);
+  reviewDate.setHours(h, m, 0, 0);
+  if (reviewDate <= now) reviewDate.setDate(reviewDate.getDate() + 1);
+
+  const msUntilReview = reviewDate - now;
+  window._reviewTimer = setTimeout(() => {
+    if (thoughts.length > 0) {
+      new Notification('Braindump', { body: `Masz ${thoughts.length} myśli do przeglądu. Czas na wieczorny przegląd!`, icon: '🧠' });
+    }
+    scheduleNotifications(); // reschedule for next day
+  }, msUntilReview);
+
+  // Task deadline reminders — check at 9:00
+  const taskCheckDate = new Date(now);
+  taskCheckDate.setHours(9, 0, 0, 0);
+  if (taskCheckDate <= now) taskCheckDate.setDate(taskCheckDate.getDate() + 1);
+
+  const msUntilTaskCheck = taskCheckDate - now;
+  window._taskTimer = setTimeout(() => {
+    const todayTasks = tasks.filter(t => !t.done && t.deadline === 'dziś');
+    const weekTasks = tasks.filter(t => !t.done && t.deadline === 'ten tydzień');
+    if (todayTasks.length > 0) {
+      new Notification('Braindump — Zadania', { body: `Masz ${todayTasks.length} zadań na dziś!` });
+    }
+    if (weekTasks.length > 0) {
+      new Notification('Braindump — Zadania', { body: `Masz ${weekTasks.length} zadań na ten tydzień.` });
+    }
+    scheduleNotifications();
+  }, msUntilTaskCheck);
+}
+
+// ─── Service Worker ───
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+// ─── Init ───
+renderDump();
+requestNotificationPermission();
+scheduleNotifications();
+</script>
+</body>
+</html>
